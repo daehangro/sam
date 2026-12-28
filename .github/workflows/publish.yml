@@ -15,5 +15,12 @@ jobs:
       - run: node build.mjs
       - uses: actions/upload-pages-artifact@v3
         with: {path: dist}
+      - run: sleep 5
       - id: d
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub 오류로 실패하면 잠시 뒤 한 번 더
+      - if: steps.d.outcome == 'failure'
+        run: sleep 20
+      - if: steps.d.outcome == 'failure'
         uses: actions/deploy-pages@v4
