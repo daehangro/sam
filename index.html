@@ -59,6 +59,9 @@ const norm=s=>s.normalize('NFC').toLowerCase();
 const hay=p=>norm([p.title,p.body,p.author,p.date,...p.sections.flatMap(s=>[T.ko[s],T.en[s]])].join('\n'));
 // 소개 페이지: recipe.md 뒤에 지금 올라와 있는 게시물을 붙임
 const full=recipe+'\n\n지금 올라와 있는 게시물\n\n'+posts.map(p=>'- '+[p.title,p.sections.map(s=>T.ko[s]).join(', '),p.author,p.date,p.link,p.clip].filter(Boolean).join(' / ')).join('\n');
+// 세 사람의 줄. 처음에는 각자 최신순, 로고를 누를 때마다 각자의 게시물 안에서 섞임 (맨 위는 꼭 다른 것으로)
+let rows=[...new Set([...PEOPLE,...posts.map(p=>p.author)])].map(n=>posts.filter(p=>p.author===n)).filter(x=>x.length);
+const shuffle=()=>{rows=rows.map(x=>{const a=[...x];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[0]===x[0]&&a.length>1)a.push(a.shift());return a})};
 function draw(){
  const t=T[lang],h=location.hash.slice(1),k=norm($('q').value.trim());
  document.documentElement.lang=lang;document.body.className=cover?'cover':''; // 첫 화면: 제목과 영역만
@@ -69,7 +72,7 @@ function draw(){
  if(h==='about'&&!k){$('main').innerHTML=`<button id="copy">${t.copy}</button><pre>${esc(full)}</pre>`;return}
  const a=posts.filter(p=>(!who||p.author===who)&&(!SEC.includes(h)||p.sections.includes(h))&&k.split(/\s+/).every(w=>hay(p).includes(w)));
  // 아무것도 거르지 않았을 때: 한 줄에 세 사람을 나란히. 첫 줄은 각자의 최신, 다음 줄은 그다음 것
- if(!k&&!who&&!SEC.includes(h)){const by=[...new Set([...PEOPLE,...posts.map(p=>p.author)])].map(n=>posts.filter(p=>p.author===n)).filter(x=>x.length);
+ if(!k&&!who&&!SEC.includes(h)){const by=rows;
   let g=by.map((x,c)=>`<h2 style="grid-area:1/${c+1}"><button data-who="${esc(x[0].author)}">${esc(x[0].author)}</button></h2>`).join('');
   for(let r=0;by.some(x=>x[r]);r++)by.forEach((x,c)=>{if(x[r])g+=item(x[r]).replace('<article',`<article style="grid-area:${r+2}/${c+1}"`)});
   $('main').innerHTML=`<div class="three" style="--n:${by.length}">${g}</div>`;return}
@@ -84,9 +87,9 @@ $('main').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if
 $('who').addEventListener('click',()=>{who='';draw()});
 $('lang').addEventListener('click',()=>{lang=lang==='ko'?'en':'ko';save('sam-lang',lang);draw()});
 const G=['삼','3','三'];let g=0,taps=[],rest=0;
-// 한 번 누르면 글자가 바뀌고, 화면은 그대로 둔 채 걸어둔 영역, 발행인, 검색만 풀림. 빠르게 세 번 누르면 소개로
+// 한 번 누르면 글자가 바뀌고, 화면은 그대로 둔 채 걸어둔 영역, 발행인, 검색이 풀리고 게시물이 섞임. 빠르게 세 번 누르면 소개로
 $('sam').addEventListener('click',()=>{g=(g+1)%3;$('sam').textContent=G[g];const n=Date.now();if(n<rest)return;taps=[...taps.filter(x=>n-x<900),n];
  if(taps.length>=3){taps=[];rest=n+600;location.hash='about';return}
- who='';$('q').value='';if(location.hash&&location.hash!=='#all')location.hash='all';else draw()});
+ shuffle();who='';$('q').value='';if(location.hash&&location.hash!=='#all')location.hash='all';else draw()});
 addEventListener('hashchange',()=>{cover=false;$('q').value='';if(!keep)who='';keep=false;draw();scrollTo(0,0)});draw();
 }</script></body></html>
