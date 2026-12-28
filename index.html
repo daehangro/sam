@@ -24,6 +24,9 @@ nav:has([aria-current]) a:not([aria-current]),.bar,.bar input::placeholder,small
 iframe,.off{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;color:#fff}
 .off{display:grid;place-content:center;text-align:center;padding:16px}
 #who{color:var(--ink)}#who[hidden]{display:none}small button,small a{display:inline-block;padding:8px 0;margin:-8px 0}small button:hover,small a:hover{color:var(--ink);text-decoration:underline}
+h2{margin:0 0 -28px;font-size:16px}h2 button{font-weight:700;min-height:36px}h2 button:hover{text-decoration:underline}
+.three{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:36px 20px;align-items:start}
+@media(max-width:699px){.three{grid-template-columns:minmax(0,1fr)}.three>*{grid-area:auto!important}h2{display:none}}
 pre{max-width:720px;margin:12px 0 0;font:inherit;white-space:pre-wrap}#copy{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 audio,img{width:100%}
 .site{display:grid;place-content:center;text-align:center;padding:16px;aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:22px;font-weight:700;text-decoration:underline;text-underline-offset:6px}article p{margin:10px 0 0}small{font-size:14px;margin-left:8px;display:inline-block}
@@ -37,7 +40,7 @@ audio,img{width:100%}
 <script id="data" type="application/json">/*DATA*/</script>
 <script>{
 const {posts,recipe}=JSON.parse(document.getElementById('data').textContent);
-const $=i=>document.getElementById(i),SEC=['head','chest','genitals'];
+const $=i=>document.getElementById(i),SEC=['head','chest','genitals'],PEOPLE=['chef orange','bigfunman','무등산']; // 첫 줄의 순서
 const T={ko:{head:'머리',chest:'가슴',genitals:'생식기',q:'검색',none:'없습니다.',copy:'복사',done:'복사했습니다'},en:{head:'head',chest:'chest',genitals:'genitals',q:'search',none:'Nothing here.',copy:'copy',done:'copied'}};
 const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let lang=load('sam-lang','en')==='ko'?'ko':'en',cover=!location.hash,who='',keep=false;
@@ -65,6 +68,11 @@ function draw(){
  $('nav').innerHTML=SEC.map(s=>`<a href="#${s===h?'all':s}"${s===h?' aria-current="page"':''}>${t[s]}</a>`).join('');
  if(h==='about'&&!k){$('main').innerHTML=`<button id="copy">${t.copy}</button><pre>${esc(full)}</pre>`;return}
  const a=posts.filter(p=>(!who||p.author===who)&&(!SEC.includes(h)||p.sections.includes(h))&&k.split(/\s+/).every(w=>hay(p).includes(w)));
+ // 아무것도 거르지 않았을 때: 한 줄에 세 사람을 나란히. 첫 줄은 각자의 최신, 다음 줄은 그다음 것
+ if(!k&&!who&&!SEC.includes(h)){const by=[...new Set([...PEOPLE,...posts.map(p=>p.author)])].map(n=>posts.filter(p=>p.author===n)).filter(x=>x.length);
+  let g=by.map((x,c)=>`<h2 style="grid-area:1/${c+1}"><button data-who="${esc(x[0].author)}">${esc(x[0].author)}</button></h2>`).join('');
+  for(let r=0;by.some(x=>x[r]);r++)by.forEach((x,c)=>{if(x[r])g+=item(x[r]).replace('<article',`<article style="grid-area:${r+2}/${c+1}"`)});
+  $('main').innerHTML=`<div class="three" style="--n:${by.length}">${g}</div>`;return}
  $('main').innerHTML=a.length?`<div class="grid">${a.map(item).join('')}</div>`:t.none}
 $('main').addEventListener('click',async e=>{if(e.target.id!=='copy')return;
  try{await navigator.clipboard.writeText(full);e.target.textContent=T[lang].done}
