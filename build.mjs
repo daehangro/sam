@@ -13,9 +13,9 @@ const posts=fs.readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{
   if(!/^\d{4}-\d\d-\d\d$/.test(p.date))throw Error(`${f}: 발행일은 2026-12-29 처럼 씁니다`);
   p.section=SEC[p.section];return p;
 }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
-const changes=fs.readFileSync('changes.txt','utf8').split('\n').filter(x=>x.trim()).map(l=>[l.slice(0,10),l.slice(10).trim()]);
+const recipe=fs.readFileSync('recipe.md','utf8').trim();
 fs.mkdirSync('dist',{recursive:true});
 if(fs.existsSync('files'))fs.cpSync('files','dist/files',{recursive:true});
-const data=JSON.stringify({posts,changes}).replace(/</g,'\\u003c');
+const data=JSON.stringify({posts,recipe}).replace(/</g,'\\u003c');
 fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('/*DATA*/',()=>data));
 console.log(`글 ${posts.length}편`);
