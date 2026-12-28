@@ -3,6 +3,7 @@
 <title>삼 3 三</title>
 <meta name="claude:search" content="세 사람이 번갈아 발행하는 웹진 〈삼〉의 홈페이지. 영상을 머리, 가슴, 생식기로 나누어 그 자리에서 본다. 흰 바탕에 제목 글자와 영상만 있고, 제목을 누르면 삼, 3, 三으로 바뀐다. A minimal three-person video zine homepage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://i.ytimg.com">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@900&text=%EC%82%BC3%E4%B8%89&display=swap">
 <style>
@@ -27,7 +28,9 @@ iframe,.off{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;
 .three{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:36px 20px;align-items:start}
 @media(max-width:699px){.three{grid-template-columns:minmax(0,1fr)}.three>*{grid-area:auto!important}}
 pre{max-width:720px;margin:12px 0 0;font:inherit;white-space:pre-wrap}#copy{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
-audio,img{width:100%}
+audio{width:100%}
+.play{display:block;position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}.play img{display:block;width:100%;height:100%;object-fit:cover}
+.play::after{content:"";position:absolute;inset:0;margin:auto;width:38px;height:44px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);filter:drop-shadow(0 0 6px #0008)}
 .site{display:grid;place-content:center;text-align:center;padding:16px;aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:22px;font-weight:700;text-decoration:underline;text-underline-offset:6px}article p{margin:10px 0 0}small{font-size:14px;margin-left:8px;display:inline-block}
 </style></head><body>
 <header>
@@ -48,10 +51,12 @@ const safe=u=>/^(https?:\/\/|files\/)/.test(u)?esc(u):'#';
 const yt=u=>(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/)?.[1];
 const preview=/claude/.test(location.hostname); // 클로드 미리보기 창은 유튜브를 막음
 const sec=t=>t.split(':').reduce((a,b)=>a*60+ +b,0);
-const range=c=>{if(!c)return'';const [a,b]=c.split('-');return`?start=${sec(a)}&end=${sec(b)}`};
+const range=c=>{if(!c)return'';const [a,b]=c.split('-');return`&start=${sec(a)}&end=${sec(b)}`};
+// 유튜브 플레이어는 무거우므로 그림만 먼저 보이고, 누르면 그 자리에서 플레이어로 바뀜
+const thumb=(v,q)=>`https://i.ytimg.com/vi/${v}/${q}.jpg`,best={};
 const media=p=>{const v=yt(p.link);
  if(v&&preview)return`<a class="off" href="${safe(p.link)}">실제 사이트에서는 여기서 바로 재생됩니다</a>`;
- if(v)return`<iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${v}${range(p.clip)}" title="${esc(p.title||'유튜브 영상')}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+ if(v)return`<button class="play" data-play="${v}${range(p.clip)}" aria-label="${esc(p.title)} 재생"><img alt="" src="${best[v]||thumb(v,'hqdefault')}" data-v="${v}"></button>`;
  return/\.(mp3|wav|ogg)$/i.test(p.link||'')?`<audio controls src="${safe(p.link)}"></audio>`:p.link?`<a class="site" href="${safe(p.link)}">${esc(p.title)}</a>`:''};
 const item=p=>`<article>${media(p)}<p>${esc(p.title)}<small>${p.sections.map(s=>`<a href="#${location.hash==='#'+s?'all':s}">${T[lang][s]}</a>`).join(', ')} · <button data-who="${esc(p.author)}">${esc(p.author)}</button> · ${esc(p.date)}${p.clip?' · '+esc(p.clip):''}</small></p>${p.body?p.body.split(/\n\s*\n/).map(b=>`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join(''):''}</article>`;
 const norm=s=>s.normalize('NFC').toLowerCase();
@@ -76,6 +81,10 @@ function draw(){
   for(let r=0;by.some(x=>x[r]);r++)by.forEach((x,c)=>{if(x[r])g+=item(x[r]).replace('<article',`<article style="grid-area:${r+1}/${c+1}"`)});
   $('main').innerHTML=`<div class="three" style="--n:${by.length}">${g}</div>`;return}
  $('main').innerHTML=a.length?`<div class="grid">${a.map(item).join('')}</div>`:t.none}
+$('main').addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(!b)return;const [v,...r]=b.dataset.play.split('&'),f=document.createElement('iframe');
+ f.src=`https://www.youtube-nocookie.com/embed/${v}?autoplay=1&playsinline=1${r.map(x=>'&'+x).join('')}`;f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';f.title=b.ariaLabel;b.replaceWith(f);f.focus()});
+// 모든 그림을 미리 받아 두고, 선명한 것이 있으면 바꿔 끼움
+if(!preview)addEventListener('load',()=>posts.forEach(p=>{const v=yt(p.link);if(!v)return;new Image().src=thumb(v,'hqdefault');const m=new Image();m.onload=()=>{if(m.naturalWidth>400){best[v]=m.src;document.querySelectorAll(`img[data-v="${v}"]`).forEach(i=>i.src=m.src)}};m.src=thumb(v,'hq720')}));
 $('main').addEventListener('click',async e=>{if(e.target.id!=='copy')return;
  try{await navigator.clipboard.writeText(full);e.target.textContent=T[lang].done}
  catch{getSelection().selectAllChildren($('main').querySelector('pre'))}});
