@@ -72,7 +72,7 @@ const item=p=>`<article>${p.link?media(p):tile(p)}<p><span class="t">${esc(p.tit
 const norm=s=>s.normalize('NFC').toLowerCase();
 const hay=p=>norm([p.title,p.body,p.author,p.date,...p.sections.flatMap(s=>[T.ko[s],T.en[s]])].join('\n'));
 // 소개 페이지: recipe.md 뒤에 지금 올라와 있는 게시물을 붙임
-const full=recipe+'\n\n지금 올라와 있는 게시물\n\n'+posts.map(p=>'- '+[p.title,p.sections.map(s=>T.ko[s]).join(', '),p.author,p.date,p.link,p.clip].filter(Boolean).join(' / ')).join('\n');
+const full=recipe+'\n\n■ 지금 올라와 있는 게시물\n\n'+posts.map(p=>'- '+[p.title,p.sections.map(s=>T.ko[s]).join(', '),p.author,p.date,p.link,p.clip].filter(Boolean).join(' / ')).join('\n');
 // 세 사람의 줄. 처음에는 각자 최신순, 로고를 누를 때마다 각자의 게시물 안에서 섞임 (맨 위는 꼭 다른 것으로)
 let rows=[...new Set([...PEOPLE,...posts.map(p=>p.author)])].map(n=>posts.filter(p=>p.author===n)).filter(x=>x.length);
 const mixed=(x,top)=>{const a=[...x];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[0]===top&&a.length>1)a.push(a.shift());return a};
