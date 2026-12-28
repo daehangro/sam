@@ -8,7 +8,7 @@ const posts=fs.readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{
   const p={id:'p-'+f.slice(0,-3),body:m[2].trim()};
   for(const l of m[1].split('\n')){const i=l.indexOf(':');if(i>0&&KEY[l.slice(0,i).trim()])p[KEY[l.slice(0,i).trim()]]=l.slice(i+1).trim()}
   if(!/^p-[a-z0-9-]+$/i.test(p.id))throw Error(`${f}: 파일 이름은 영문, 숫자, - 만 씁니다`);
-  for(const [k,v] of Object.entries(KEY))if(['title','section','author','date'].includes(v)&&!p[v])throw Error(`${f}: "${k}"이 비어 있습니다`);
+  for(const [k,v] of Object.entries(KEY))if(['title','section','author','date'].includes(v)&&!p[v]&&!(v==='title'&&/youtu/.test(p.link||'')))throw Error(`${f}: "${k}"이 비어 있습니다`);
   if(!SEC[p.section])throw Error(`${f}: 영역은 머리, 가슴, 생식기 중 하나입니다`);
   if(!/^\d{4}-\d\d-\d\d$/.test(p.date))throw Error(`${f}: 발행일은 2026-12-29 처럼 씁니다`);
   p.section=SEC[p.section];return p;
