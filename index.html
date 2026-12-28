@@ -71,8 +71,6 @@ const page=p=>`<p class="head"><span class="t">${esc(p.title)}</span>${meta(p)}<
 const item=p=>`<article>${p.link?media(p):tile(p)}<p><span class="t">${esc(p.title)}</span>${meta(p)}</p>${p.body&&p.link?p.body.split(/\n\s*\n/).map(b=>`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join(''):''}</article>`;
 const norm=s=>s.normalize('NFC').toLowerCase();
 const hay=p=>norm([p.title,p.body,p.author,p.date,...p.sections.flatMap(s=>[T.ko[s],T.en[s]])].join('\n'));
-// 소개 페이지: recipe.md 뒤에 지금 올라와 있는 게시물을 붙임
-const full=recipe+'\n\n■ 지금 올라와 있는 게시물\n\n'+posts.map(p=>'- '+[p.title,p.sections.map(s=>T.ko[s]).join(', '),p.author,p.date,p.link,p.clip].filter(Boolean).join(' / ')).join('\n');
 // 세 사람의 줄. 처음에는 각자 최신순, 로고를 누를 때마다 각자의 게시물 안에서 섞임 (맨 위는 꼭 다른 것으로)
 let rows=[...new Set([...PEOPLE,...posts.map(p=>p.author)])].map(n=>posts.filter(p=>p.author===n)).filter(x=>x.length);
 const mixed=(x,top)=>{const a=[...x];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[0]===top&&a.length>1)a.push(a.shift());return a};
@@ -87,7 +85,7 @@ function draw(){
  // 고른 색인을 다시 누르면 모두 보기
  $('nav').innerHTML=SEC.map(s=>`<a href="#${s===h?'all':s}"${s===h?' aria-current="page"':''}>${t[s]}</a>`).join('');
  const text=posts.find(p=>p.id===h);if(text&&!k){$('main').innerHTML=page(text);return}
- if(h==='about'&&!k){$('main').innerHTML=`<button id="copy">${t.copy}</button><pre>${esc(full)}</pre>`;return}
+ if(h==='about'&&!k){$('main').innerHTML=`<button id="copy">${t.copy}</button><pre>${esc(recipe)}</pre>`;return}
  const a=posts.filter(p=>(!who||p.author===who)&&(!SEC.includes(h)||p.sections.includes(h))&&k.split(/\s+/).every(w=>hay(p).includes(w)));
  // 아무것도 거르지 않았을 때: 한 줄에 세 사람을 나란히. 첫 줄은 각자의 최신, 다음 줄은 그다음 것
  if(!k&&!who&&!SEC.includes(h)){const by=rows;
@@ -100,7 +98,7 @@ $('main').addEventListener('click',e=>{const b=e.target.closest('[data-play]');i
 // 모든 그림을 미리 받아 두고, 선명한 것이 있으면 바꿔 끼움
 if(!preview)addEventListener('load',()=>posts.forEach(p=>{const v=yt(p.link);if(!v)return;new Image().src=thumb(v,'hqdefault');const m=new Image();m.onload=()=>{if(m.naturalWidth>400){best[v]=m.src;document.querySelectorAll(`img[data-v="${v}"]`).forEach(i=>i.src=m.src)}};m.src=thumb(v,'hq720')}));
 $('main').addEventListener('click',async e=>{if(e.target.id!=='copy')return;
- try{await navigator.clipboard.writeText(full);e.target.textContent=T[lang].done}
+ try{await navigator.clipboard.writeText(recipe);e.target.textContent=T[lang].done}
  catch{getSelection().selectAllChildren($('main').querySelector('pre'))}});
 $('q').addEventListener('input',()=>{cover=false;draw()});
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b){cover=false;who=who===b.dataset.who?'':b.dataset.who;$('q').value='';

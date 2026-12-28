@@ -20,6 +20,9 @@ const issue=fs.readFileSync('issues.txt','utf8').trim().split('\n')[0].match(/^(
 if(!issue)throw Error('issues.txt: 맨 윗줄은 "2026-12-29 무등산"처럼 씁니다');
 fs.mkdirSync('dist',{recursive:true});
 if(fs.existsSync('files'))fs.cpSync('files','dist/files',{recursive:true});
+// 게시물 목록은 posts.txt로 따로 남김. 소개 페이지에는 주소만 적음
+const KO={head:'머리',chest:'가슴',genitals:'생식기'};
+fs.writeFileSync('dist/posts.txt',posts.map(p=>[p.date,p.author,p.sections.map(s=>KO[s]).join(', '),p.title,p.link,p.clip].filter(Boolean).join(' / ')).join('\n')+'\n');
 const data=JSON.stringify({posts,recipe,issue}).replace(/</g,'\\u003c');
 fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('/*DATA*/',()=>data));
 console.log(`글 ${posts.length}편`);

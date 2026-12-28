@@ -85,6 +85,7 @@
 
 - GitHub Pages로 무료로 올림. 서버와 데이터베이스 없음.
 - posts 폴더에 글 파일을 하나 넣으면 GitHub Actions가 자동으로 발행함.
+- 지금까지 올라온 게시물 목록은 여기에 자동으로 쌓임. https://daehangro.github.io/sam/posts.txt
 - 세 사람 모두 저장소에 초대해서 발행 권한을 가짐.
 
 ■ 레퍼런스
