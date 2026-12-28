@@ -22,22 +22,22 @@ nav:has([aria-current]) a:not([aria-current]),.bar,.bar input::placeholder,small
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:36px 20px}
 iframe,.off{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;color:#fff}
 .off{display:grid;place-content:center;text-align:center;padding:16px}
-#sort.on{color:var(--ink)}small button,small a{display:inline-block;padding:8px 0;margin:-8px 0}small button:hover,small a:hover{color:var(--ink);text-decoration:underline}
+#who{color:var(--ink)}#who[hidden]{display:none}small button,small a{display:inline-block;padding:8px 0;margin:-8px 0}small button:hover,small a:hover{color:var(--ink);text-decoration:underline}
 pre{max-width:720px;margin:12px 0 0;font:inherit;white-space:pre-wrap}#copy{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 audio,img{width:100%}
 .site{display:grid;place-content:center;text-align:center;padding:16px;aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:22px;font-weight:700;text-decoration:underline;text-underline-offset:6px}article p{margin:10px 0 0}small{font-size:14px;margin-left:8px;display:inline-block}
 </style></head><body>
 <button id="sam" aria-label="삼. 누르면 글자가 바뀌고, 빠르게 세 번 누르면 소개로 갑니다">삼</button>
 <nav id="nav" aria-label="색인"></nav>
-<div class="bar"><input id="q" type="search" autocomplete="off"><button id="sort"></button><button id="lang"></button></div>
+<div class="bar"><input id="q" type="search" autocomplete="off"><button id="who" hidden></button><button id="lang"></button></div>
 <main id="main"></main>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>{
 const {posts,recipe}=JSON.parse(document.getElementById('data').textContent);
 const $=i=>document.getElementById(i),SEC=['head','chest','genitals'];
-const T={ko:{head:'머리',chest:'가슴',genitals:'생식기',q:'검색',new:'최신순',by:'발행인순',none:'없습니다.',copy:'복사',done:'복사했습니다'},en:{head:'head',chest:'chest',genitals:'genitals',q:'search',new:'by date',by:'by publisher',none:'Nothing here.',copy:'copy',done:'copied'}};
+const T={ko:{head:'머리',chest:'가슴',genitals:'생식기',q:'검색',none:'없습니다.',copy:'복사',done:'복사했습니다'},en:{head:'head',chest:'chest',genitals:'genitals',q:'search',none:'Nothing here.',copy:'copy',done:'copied'}};
 const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
-let lang=load('sam-lang','ko')==='en'?'en':'ko',sort='new',who='';
+let lang=load('sam-lang','ko')==='en'?'en':'ko',who='';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const safe=u=>/^(https?:\/\/|files\/)/.test(u)?esc(u):'#';
 const yt=u=>(u||'').match(/(?:youtu\.be\/|[?&]v=|shorts\/)([\w-]{11})/)?.[1];
@@ -54,19 +54,18 @@ const full=recipe+'\n\n지금 올라와 있는 게시물\n\n'+posts.map(p=>'- '+
 function draw(){
  const t=T[lang],h=location.hash.slice(1),k=norm($('q').value.trim());
  document.documentElement.lang=lang;$('q').placeholder=t.q;$('q').setAttribute('aria-label',t.q);
- $('sort').className=who?'on':'';$('sort').textContent=who?who+' ×':sort==='new'?t.by:t.new;$('lang').textContent=lang==='ko'?'ENG':'한글';
+ $('who').hidden=!who;$('who').textContent=who+' ×';$('lang').textContent=lang==='ko'?'ENG':'한글';
  // 고른 색인을 다시 누르면 모두 보기
  $('nav').innerHTML=SEC.map(s=>`<a href="#${s===h?'all':s}"${s===h?' aria-current="page"':''}>${t[s]}</a>`).join('');
  if(h==='about'&&!k){$('main').innerHTML=`<button id="copy">${t.copy}</button><pre>${esc(full)}</pre>`;return}
  const a=posts.filter(p=>(!who||p.author===who)&&(!SEC.includes(h)||p.section===h)&&k.split(/\s+/).every(w=>hay(p).includes(w)));
- if(sort==='by')a.sort((x,y)=>x.author.localeCompare(y.author,'ko'));
  $('main').innerHTML=a.length?`<div class="grid">${a.map(item).join('')}</div>`:t.none}
 $('main').addEventListener('click',async e=>{if(e.target.id!=='copy')return;
  try{await navigator.clipboard.writeText(full);e.target.textContent=T[lang].done}
  catch{getSelection().selectAllChildren($('main').querySelector('pre'))}});
 $('q').addEventListener('input',draw);
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b){who=who===b.dataset.who?'':b.dataset.who;draw();scrollTo(0,0)}});
-$('sort').addEventListener('click',()=>{if(who){who='';draw();return}sort=sort==='new'?'by':'new';if(location.hash==='#about')location.hash='all';else draw()});
+$('who').addEventListener('click',()=>{who='';draw()});
 $('lang').addEventListener('click',()=>{lang=lang==='ko'?'en':'ko';save('sam-lang',lang);draw()});
 const G=['삼','3','三'];let g=0,taps=[];
 $('sam').addEventListener('click',()=>{g=(g+1)%3;$('sam').textContent=G[g];const n=Date.now();taps=[...taps.filter(x=>n-x<700),n];if(taps.length>=3){taps=[];location.hash=location.hash==='#about'?'all':'about'}});
