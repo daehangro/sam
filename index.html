@@ -27,6 +27,9 @@ iframe,.off{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;
 #who{color:var(--ink)}#who[hidden]{display:none}small button,small a{display:inline-block;padding:8px 0;margin:-8px 0}small button:hover,small a:hover{color:var(--ink);text-decoration:underline}
 .three{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:36px 20px;align-items:start}
 @media(max-width:699px){.three{grid-template-columns:minmax(0,1fr)}.three>*{grid-area:auto!important}}
+.text{display:block;aspect-ratio:16/9;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);container-type:inline-size;padding:3.5%}.text span{display:block;font-size:max(8px,2.9cqw);line-height:1.42;text-align:justify;word-break:break-all}.text i,.dim{font-style:normal;color:color-mix(in srgb,var(--ink) 38%,var(--bg))}
+.head{margin:0 0 28px}.cols{display:flex;gap:28px;align-items:flex-start}.cols section{flex:1}.cols b{display:block;margin-bottom:10px}.cols p{display:flex;margin:0;line-height:1.65;break-inside:avoid}.cols p span{flex:none;width:2.3em;font-variant-numeric:tabular-nums}.cols br{line-height:1}
+@media(min-width:1000px){.cols section>div{columns:2;column-gap:28px}}@media(max-width:600px){.cols{gap:14px;font-size:14px}.cols p span{width:2.1em}}
 pre{max-width:720px;margin:12px 0 0;font:inherit;white-space:pre-wrap}#copy{min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 audio{width:100%}
 .play{display:block;position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}.play img{display:block;width:100%;height:100%;object-fit:cover}
@@ -58,7 +61,13 @@ const media=p=>{const v=yt(p.link);
  if(v&&preview)return`<a class="off" href="${safe(p.link)}">실제 사이트에서는 여기서 바로 재생됩니다</a>`;
  if(v)return`<button class="play" data-play="${v}${range(p.clip)}" aria-label="${esc(p.title)} 재생"><img alt="" src="${best[v]||thumb(v,'hqdefault')}" data-v="${v}"></button>`;
  return/\.(mp3|wav|ogg)$/i.test(p.link||'')?`<audio controls src="${safe(p.link)}"></audio>`:p.link?`<a class="site" href="${safe(p.link)}">${esc(p.title)}</a>`:''};
-const item=p=>`<article>${media(p)}<p>${esc(p.title)}<small>${p.sections.map(s=>`<a href="#${location.hash==='#'+s?'all':s}">${T[lang][s]}</a>`).join(', ')} · <button data-who="${esc(p.author)}">${esc(p.author)}</button> · ${esc(p.date)}${p.clip?' · '+esc(p.clip):''}</small></p>${p.body?p.body.split(/\n\s*\n/).map(b=>`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join(''):''}</article>`;
+const meta=p=>`<small>${p.sections.map(s=>`<a href="#${location.hash==='#'+s?'all':s}">${T[lang][s]}</a>`).join(', ')} · <button data-who="${esc(p.author)}">${esc(p.author)}</button> · ${esc(p.date)}${p.clip?' · '+esc(p.clip):''}</small>`;
+// 글: '## '은 묶음 제목, '- '은 번호 붙는 목록, '- ~'은 흐린 글씨, 빈 줄은 틈
+const parse=b=>{const S=[];let n=0;for(const l of b.split('\n')){if(l.startsWith('## ')){S.push({t:l.slice(3),x:[]});continue}if(!S.length)S.push({t:'',x:[]});
+ const m=l.match(/^- (~?)(.*)/);S.at(-1).x.push(m?{n:++n,dim:!!m[1],s:m[2]}:{s:l.trim()})}return S};
+const tile=p=>`<a class="text" href="#${p.id}" aria-label="${esc(p.title)}"><span aria-hidden="true">${parse(p.body).flatMap(g=>g.x).filter(x=>x.s).map(x=>x.dim?`<i>${esc(x.s)}</i>`:esc(x.s)).join(' ')}</span></a>`;
+const page=p=>`<p class="head">${esc(p.title)}${meta(p)}</p><div class="cols">${parse(p.body).map(g=>`<section>${g.t?`<b>${esc(g.t)}</b>`:''}<div>${g.x.map(x=>x.n?`<p${x.dim?' class="dim"':''}><span>${x.n}</span>${esc(x.s)}</p>`:x.s?`<p>${esc(x.s)}</p>`:'<br>').join('')}</div></section>`).join('')}</div>`;
+const item=p=>`<article>${p.link?media(p):tile(p)}<p>${esc(p.title)}${meta(p)}</p>${p.body&&p.link?p.body.split(/\n\s*\n/).map(b=>`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join(''):''}</article>`;
 const norm=s=>s.normalize('NFC').toLowerCase();
 const hay=p=>norm([p.title,p.body,p.author,p.date,...p.sections.flatMap(s=>[T.ko[s],T.en[s]])].join('\n'));
 // 소개 페이지: recipe.md 뒤에 지금 올라와 있는 게시물을 붙임
@@ -73,6 +82,7 @@ function draw(){
  $('who').hidden=!who;$('who').textContent=who+' ×';$('lang').textContent=lang==='ko'?'ENG':'한글';
  // 고른 색인을 다시 누르면 모두 보기
  $('nav').innerHTML=SEC.map(s=>`<a href="#${s===h?'all':s}"${s===h?' aria-current="page"':''}>${t[s]}</a>`).join('');
+ const text=posts.find(p=>p.id===h);if(text&&!k){$('main').innerHTML=page(text);return}
  if(h==='about'&&!k){$('main').innerHTML=`<button id="copy">${t.copy}</button><pre>${esc(full)}</pre>`;return}
  const a=posts.filter(p=>(!who||p.author===who)&&(!SEC.includes(h)||p.sections.includes(h))&&k.split(/\s+/).every(w=>hay(p).includes(w)));
  // 아무것도 거르지 않았을 때: 한 줄에 세 사람을 나란히. 첫 줄은 각자의 최신, 다음 줄은 그다음 것
@@ -91,7 +101,7 @@ $('main').addEventListener('click',async e=>{if(e.target.id!=='copy')return;
 $('q').addEventListener('input',()=>{cover=false;draw()});
 $('main').addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b){cover=false;who=who===b.dataset.who?'':b.dataset.who;$('q').value='';
  // 영역과 발행인은 한 번에 하나만: 발행인을 누르면 영역이 풀리고, 영역을 누르면 발행인이 풀림
- if(SEC.includes(location.hash.slice(1))){keep=true;location.hash='all'}else{draw();scrollTo(0,0)}}});
+ if(location.hash&&location.hash!=='#all'){keep=true;location.hash='all'}else{draw();scrollTo(0,0)}}});
 $('who').addEventListener('click',()=>{who='';draw()});
 $('lang').addEventListener('click',()=>{lang=lang==='ko'?'en':'ko';save('sam-lang',lang);draw()});
 const G=['삼','3','三'];let g=0,taps=[],rest=0;
