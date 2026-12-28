@@ -34,19 +34,20 @@ pre{max-width:720px;margin:12px 0 0;font:inherit;white-space:pre-wrap}#copy{min-
 audio{width:100%}
 .play{display:block;position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden}.play img{display:block;width:100%;height:100%;object-fit:cover}
 .play::after{content:"";position:absolute;inset:0;margin:auto;width:38px;height:44px;background:#fff;clip-path:polygon(0 0,100% 50%,0 100%);filter:drop-shadow(0 0 6px #0008)}
-.site{display:grid;place-content:center;text-align:center;padding:16px;aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:22px;font-weight:700;text-decoration:underline;text-underline-offset:6px}article p{margin:10px 0 0}small{font-size:14px;display:inline-block}.t{margin-right:8px}#date{font-variant-numeric:tabular-nums}#date i{font-style:normal}@media(max-width:600px){#date i{display:none}}
+.site{display:grid;place-content:center;text-align:center;padding:16px;aspect-ratio:16/9;background:color-mix(in srgb,var(--ink) 7%,transparent);font-size:22px;font-weight:700;text-decoration:underline;text-underline-offset:6px}article p{margin:10px 0 0}small{font-size:14px;display:inline-block}.t{margin-right:8px}#pub{margin-top:72px;font-size:13px;color:var(--dim)}
 </style></head><body>
 <header>
 <button id="sam" aria-label="삼. 누르면 글자가 바뀌고 분류가 풀리며, 빠르게 세 번 누르면 소개로 갑니다">삼</button>
 <nav id="nav" aria-label="색인"></nav>
 </header>
-<div class="bar"><input id="q" type="search" autocomplete="off"><button id="who" hidden></button><span id="date"></span><button id="lang"></button></div>
+<div class="bar"><input id="q" type="search" autocomplete="off"><button id="who" hidden></button><button id="lang"></button></div>
 <main id="main"></main>
+<footer id="pub"></footer>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>{
 const {posts,recipe}=JSON.parse(document.getElementById('data').textContent);
 const $=i=>document.getElementById(i),SEC=['head','chest','genitals'],PEOPLE=['chef orange','bigfunman','무등산']; // 첫 줄의 순서
-const T={ko:{head:'머리',chest:'가슴',genitals:'생식기',q:'검색',pub:'발행일',none:'없습니다.',copy:'복사',done:'복사했습니다'},en:{head:'head',chest:'chest',genitals:'genitals',q:'search',pub:'published',none:'Nothing here.',copy:'copy',done:'copied'}};
+const T={ko:{head:'머리',chest:'가슴',genitals:'생식기',q:'검색',pub:'발행',none:'없습니다.',copy:'복사',done:'복사했습니다'},en:{head:'head',chest:'chest',genitals:'genitals',q:'search',pub:'published',none:'Nothing here.',copy:'copy',done:'copied'}};
 const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 let lang=load('sam-lang','en')==='ko'?'ko':'en',cover=!location.hash,who='',keep=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -79,7 +80,7 @@ function draw(){
  const t=T[lang],h=location.hash.slice(1),k=norm($('q').value.trim());
  document.documentElement.lang=lang;document.body.className=cover?'cover':''; // 첫 화면: 제목과 영역만
  $('q').placeholder=t.q;$('q').setAttribute('aria-label',t.q);
- $('date').innerHTML=`<i>${t.pub} </i>${esc(posts.map(p=>p.date).sort().at(-1))}`; // 가장 최근 게시물의 발행일
+ {const d=posts.map(p=>p.date).sort().at(-1),on=posts.filter(p=>p.date===d).map(p=>p.author);$('pub').textContent=`${t.pub} ${d} · ${[...new Set([...PEOPLE,...on])].filter(n=>on.includes(n)).join(', ')}`} // 가장 최근 발행일과 그날 올린 사람
  $('who').hidden=!who;$('who').textContent=who+' ×';$('lang').textContent=lang==='ko'?'ENG':'한글';
  // 고른 색인을 다시 누르면 모두 보기
  $('nav').innerHTML=SEC.map(s=>`<a href="#${s===h?'all':s}"${s===h?' aria-current="page"':''}>${t[s]}</a>`).join('');
