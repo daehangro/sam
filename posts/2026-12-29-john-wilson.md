@@ -1,5 +1,5 @@
 ---
-제목: How To with John Wilson
+제목: 존 윌슨
 영역: 가슴
 발행인: chef orange
 발행일: 2026-12-29

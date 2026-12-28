@@ -44,7 +44,7 @@ const media=p=>{const v=yt(p.link);
  if(v&&preview)return`<a class="off" href="${safe(p.link)}">실제 사이트에서는 여기서 바로 재생됩니다</a>`;
  if(v)return`<iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${v}" title="${esc(p.title||'유튜브 영상')}" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
  return/\.(mp3|wav|ogg)$/i.test(p.link||'')?`<audio controls src="${safe(p.link)}"></audio>`:''};
-const item=p=>`<article>${media(p)}<p>${yt(p.link)?'':p.link?`<a href="${safe(p.link)}">${esc(p.title)}</a>`:esc(p.title)}<small>${T[lang][p.section]} · ${esc(p.author)} · ${esc(p.date)}</small></p>${p.body?p.body.split(/\n\s*\n/).map(b=>`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join(''):''}</article>`;
+const item=p=>`<article>${media(p)}<p>${p.link&&!yt(p.link)?`<a href="${safe(p.link)}">${esc(p.title)}</a>`:esc(p.title)}<small>${T[lang][p.section]} · ${esc(p.author)} · ${esc(p.date)}</small></p>${p.body?p.body.split(/\n\s*\n/).map(b=>`<p>${esc(b).replace(/\n/g,'<br>')}</p>`).join(''):''}</article>`;
 const norm=s=>s.normalize('NFC').toLowerCase();
 const hay=p=>norm([p.title,p.body,p.author,p.date,T.ko[p.section],T.en[p.section]].join('\n'));
 function draw(){
