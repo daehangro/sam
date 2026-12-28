@@ -53,7 +53,7 @@ function draw(){
  $('sort').textContent=sort==='new'?t.by:t.new;$('lang').textContent=lang==='ko'?'ENG':'한글';
  // 고른 색인을 다시 누르면 모두 보기
  $('nav').innerHTML=SEC.map(s=>`<a href="#${s===h?'all':s}"${s===h?' aria-current="page"':''}>${t[s]}</a>`).join('');
- if(h==='about'&&!k){$('main').innerHTML=`<p>신주환, 강정구, 조웅철이 번갈아 발행합니다.</p><p>${changes.map(c=>esc(c.join(' '))).join('<br>')}</p>`;return}
+ if(h==='about'&&!k){$('main').innerHTML=`<p>chef orange, bigfunman, 무등산이 번갈아 발행합니다.</p><p>${changes.map(c=>esc(c.join(' '))).join('<br>')}</p>`;return}
  const a=posts.filter(p=>(!SEC.includes(h)||p.section===h)&&k.split(/\s+/).every(w=>hay(p).includes(w)));
  if(sort==='by')a.sort((x,y)=>x.author.localeCompare(y.author,'ko'));
  $('main').innerHTML=a.map(item).join('')||t.none}
