@@ -45,7 +45,7 @@ audio{width:100%}
 <footer id="pub"></footer>
 <script id="data" type="application/json">/*DATA*/</script>
 <script>{
-const {posts,recipe}=JSON.parse(document.getElementById('data').textContent);
+const {posts,recipe,issue}=JSON.parse(document.getElementById('data').textContent);
 const $=i=>document.getElementById(i),SEC=['head','chest','genitals'],PEOPLE=['chef orange','bigfunman','무등산']; // 첫 줄의 순서
 const T={ko:{head:'머리',chest:'가슴',genitals:'생식기',q:'검색',pub:'발행',none:'없습니다.',copy:'복사',done:'복사했습니다'},en:{head:'head',chest:'chest',genitals:'genitals',q:'search',pub:'published',none:'Nothing here.',copy:'copy',done:'copied'}};
 const load=(k,d)=>{try{return localStorage.getItem(k)||d}catch{return d}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
@@ -80,7 +80,7 @@ function draw(){
  const t=T[lang],h=location.hash.slice(1),k=norm($('q').value.trim());
  document.documentElement.lang=lang;document.body.className=cover?'cover':''; // 첫 화면: 제목과 영역만
  $('q').placeholder=t.q;$('q').setAttribute('aria-label',t.q);
- {const d=posts.map(p=>p.date).sort().at(-1),on=posts.filter(p=>p.date===d).map(p=>p.author);$('pub').textContent=`${t.pub} ${d} · ${[...new Set([...PEOPLE,...on])].filter(n=>on.includes(n)).join(', ')}`} // 가장 최근 발행일과 그날 올린 사람
+ $('pub').textContent=`${t.pub} ${issue[0]} · ${issue[1]}`; // 이번 회차의 발행일과 발행인 (issues.txt 맨 윗줄)
  $('who').hidden=!who;$('who').textContent=who+' ×';$('lang').textContent=lang==='ko'?'ENG':'한글';
  // 고른 색인을 다시 누르면 모두 보기
  $('nav').innerHTML=SEC.map(s=>`<a href="#${s===h?'all':s}"${s===h?' aria-current="page"':''}>${t[s]}</a>`).join('');

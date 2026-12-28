@@ -16,8 +16,10 @@ const posts=fs.readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{
 return p;
 }).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
 const recipe=fs.readFileSync('recipe.md','utf8').trim();
+const issue=fs.readFileSync('issues.txt','utf8').trim().split('\n')[0].match(/^(\d{4}-\d\d-\d\d) +(.+?)\s*$/)?.slice(1);
+if(!issue)throw Error('issues.txt: 맨 윗줄은 "2026-12-29 무등산"처럼 씁니다');
 fs.mkdirSync('dist',{recursive:true});
 if(fs.existsSync('files'))fs.cpSync('files','dist/files',{recursive:true});
-const data=JSON.stringify({posts,recipe}).replace(/</g,'\\u003c');
+const data=JSON.stringify({posts,recipe,issue}).replace(/</g,'\\u003c');
 fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('/*DATA*/',()=>data));
 console.log(`글 ${posts.length}편`);
