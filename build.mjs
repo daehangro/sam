@@ -1,7 +1,7 @@
 // posts/ 의 글을 모아 dist/index.html 을 만듭니다. 설치할 것 없음: node build.mjs
 import fs from 'node:fs';
 const SEC={머리:'head',가슴:'chest',생식기:'genitals',head:'head',chest:'chest',genitals:'genitals'};
-const KEY={제목:'title',영역:'section',발행인:'author',발행일:'date',링크:'link',구간:'clip'};
+const KEY={제목:'title',영역:'section',발행인:'author',발행일:'date',링크:'link',구간:'clip',태그:'tags'};
 const posts=fs.readdirSync('posts').filter(f=>f.endsWith('.md')).map(f=>{
   const m=fs.readFileSync('posts/'+f,'utf8').replace(/^\uFEFF/,'').replace(/\r/g,'').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
   if(!m)throw Error(`${f}: 맨 위에 --- 로 감싼 정보가 필요합니다`);
@@ -22,7 +22,7 @@ fs.mkdirSync('dist',{recursive:true});
 if(fs.existsSync('files'))fs.cpSync('files','dist/files',{recursive:true});
 // 게시물 목록은 posts.txt로 따로 남김. 본문은 네 칸 들여 씀. 소개 페이지에는 주소만 적음
 const KO={head:'머리',chest:'가슴',genitals:'생식기'};
-fs.writeFileSync('dist/posts.txt',posts.map(p=>[p.date,p.author,p.sections.map(s=>KO[s]).join(', '),p.title,p.link,p.clip].filter(Boolean).join(' / ')+(p.body?'\n'+p.body.replace(/^/gm,'    '):'')).join('\n')+'\n');
+fs.writeFileSync('dist/posts.txt',posts.map(p=>[p.date,p.author,p.sections.map(s=>KO[s]).join(', '),p.title,p.link,p.clip,p.tags&&'태그: '+p.tags].filter(Boolean).join(' / ')+(p.body?'\n'+p.body.replace(/^/gm,'    '):'')).join('\n')+'\n');
 const data=JSON.stringify({posts,recipe,issue}).replace(/</g,'\\u003c');
 fs.writeFileSync('dist/index.html',fs.readFileSync('index.html','utf8').replace('/*DATA*/',()=>data));
 console.log(`글 ${posts.length}편`);
