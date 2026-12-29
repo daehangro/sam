@@ -22,12 +22,12 @@ nav{font-weight:700;font-size:20px;margin-top:8px}
 nav a,.bar button{min-height:44px;display:flex;align-items:center}
 nav:has([aria-current]) a:not([aria-current]),.bar,.bar input::placeholder,small{color:var(--dim);opacity:1}
 .bar{margin-bottom:28px}.bar input{height:44px;width:0;flex:1;-webkit-appearance:none;appearance:none}.bar input{color:var(--ink);outline:0}.bar input:focus::placeholder{color:transparent}.bar input::-webkit-search-cancel-button{display:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:36px 20px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 20px}
 iframe,.off{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000;color:#fff}
 .off{display:grid;place-content:center;text-align:center;padding:16px}
 #who{color:var(--ink)}#who[hidden]{display:none}small button,small a{display:inline-block;padding:8px 0;margin:-8px 0}small button:hover,small a:hover{color:var(--ink);text-decoration:underline}
 .three{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:36px 20px;align-items:start}
-@media(max-width:699px){.three{grid-template-columns:minmax(0,1fr)}.three>*{grid-area:auto!important}}
+@media(max-width:699px){.grid,.three{grid-template-columns:minmax(0,1fr)}.three>*{grid-area:auto!important}}
 .text{display:block;aspect-ratio:16/9;overflow:hidden;background:color-mix(in srgb,var(--ink) 7%,transparent);container-type:inline-size;padding:3.5%}.text span{display:block;font-size:max(8px,2.9cqw);line-height:1.42;text-align:justify;word-break:break-all}.text i,.dim{font-style:normal;color:color-mix(in srgb,var(--ink) 38%,var(--bg))}
 .head{margin:0 0 28px}.cols{display:flex;gap:28px;align-items:flex-start}.cols section{flex:1}.cols b{display:block;margin-bottom:10px}.cols p{display:flex;margin:0;line-height:1.65;break-inside:avoid}.cols p span{flex:none;width:2.3em;font-variant-numeric:tabular-nums}.cols br{line-height:1}
 @media(min-width:1000px){.cols section>div{columns:2;column-gap:28px}}@media(max-width:600px){.cols{gap:14px;font-size:14px}.cols p span{width:2.1em}}
