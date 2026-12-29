@@ -75,10 +75,10 @@ const hay=p=>norm([p.title,p.tags,(p.title+'\n'+(p.tags||'')).replace(/ /g,''),p
 // 세 사람의 줄. 처음에는 각자 최신순, 로고를 누를 때마다 각자의 게시물 안에서 섞임 (맨 위는 꼭 다른 것으로)
 let rows=[...new Set([...PEOPLE,...posts.map(p=>p.author)])].map(n=>posts.filter(p=>p.author===n)).filter(x=>x.length);
 const mixed=(x,top)=>{const a=[...x];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a[0]===top&&a.length>1)a.push(a.shift());return a};
-// 휴대폰에서는 한 줄에 하나뿐이라 세 사람이 번갈아 나옴. 각자의 게시물은 처음부터 섞여 있음
+// 휴대폰에서는 한 줄에 하나뿐이라 세 사람이 번갈아 나옴. 누가 먼저인지와 각자의 게시물은 처음부터 섞여 있음
 const weave=R=>{const o=[];for(let r=0;R.some(x=>x[r]);r++)R.forEach(x=>x[r]&&o.push(x[r]));return o};
-let phone=weave(rows.map(x=>mixed(x)));
-const shuffle=()=>{rows=rows.map(x=>mixed(x,x[0]));phone=weave(rows.map(x=>mixed(x,phone.find(p=>p.author===x[0].author))))};
+let phone=weave(mixed(rows.map(x=>mixed(x))));
+const shuffle=()=>{rows=rows.map(x=>mixed(x,x[0]));phone=weave(mixed(rows.map(x=>mixed(x,phone.find(p=>p.author===x[0].author)))))};
 let mix=null,shown=[]; // 영역, 발행인, 검색을 걸어둔 채 섞은 순서. 새로 걸면 다시 최신순
 function draw(){
  const t=T[lang],h=location.hash.slice(1),k=norm($('q').value.trim());
