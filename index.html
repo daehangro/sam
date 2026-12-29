@@ -60,7 +60,7 @@ const thumb=(v,q)=>`https://i.ytimg.com/vi/${v}/${q}.jpg`,best={};
 const media=p=>{const v=yt(p.link);
  if(v&&preview)return`<a class="off" href="${safe(p.link)}">실제 사이트에서는 여기서 바로 재생됩니다</a>`;
  if(v)return`<button class="play" data-play="${v}${range(p.clip)}" aria-label="${esc(p.title)} 재생"><img alt="" src="${best[v]||thumb(v,'hqdefault')}" data-v="${v}"></button>`;
- return/\.(mp3|wav|ogg)$/i.test(p.link||'')?`<audio controls src="${safe(p.link)}"></audio>`:p.link?`<a class="site" href="${safe(p.link)}">${esc(p.title)}</a>`:''};
+ return/\.(mp3|wav|ogg)$/i.test(p.link||'')?`<audio controls src="${safe(p.link)}"></audio>`:p.link?`<a class="site" target="_blank" rel="noopener" href="${safe(p.link)}">${esc(p.title)}</a>`:''};
 const meta=p=>`<small>${p.sections.map(s=>`<a href="#${location.hash==='#'+s?'all':s}">${T[lang][s]}</a>`).join(', ')} · <button data-who="${esc(p.author)}">${esc(p.author)}</button>${p.clip?' · '+esc(p.clip):''}</small>`;
 // 글: '## '은 묶음 제목, '- '은 번호 붙는 목록, '- ~'은 흐린 글씨, 빈 줄은 틈
 const parse=b=>{const S=[];let n=0;for(const l of b.split('\n')){if(l.startsWith('## ')){S.push({t:l.slice(3),x:[]});continue}if(!S.length)S.push({t:'',x:[]});
