@@ -89,6 +89,7 @@
 
 - index.html: 디자인과 동작 전부.
 - posts 폴더: 게시물 하나가 글 파일(.md) 하나. 이름은 2026-12-29-01.md처럼 날짜와 그날의 순서. 번호가 클수록 최신.
+- files 폴더: 그림 파일. icon.png가 탭과 즐겨찾기에 뜨는 三 아이콘. 아이폰은 SVG 아이콘을 못 읽어 PNG로 둠.
 - recipe.md: 이 글. issues.txt: 맨 윗줄이 이번 회차의 날짜와 발행인. 예: 2026-12-29 무등산
 - build.mjs: node build.mjs로 돌리면 위의 것을 모아 dist 폴더에 페이지 하나(index.html)와 게시물 목록(posts.txt, 맨 위가 최신)을 만듦. 설치할 것 없음.
 - .github/workflows/publish.yml: main에 올릴 때마다 build.mjs를 돌려 dist를 발행함.
